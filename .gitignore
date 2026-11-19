@@ -1,0 +1,15 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+*.tmp
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Screen recordings (~190 MB of .avi/.mp4)
+Videos/
+
+# Training runs
+runs/

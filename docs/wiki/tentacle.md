@@ -2,11 +2,11 @@
 
 A flexible arm attached to a creature's body. Its movement through the water makes the creature swim.
 
-Code: `scripts/modules/Tentacle.cs`, `scripts/physic/PointMass.cs`, `scripts/physic/Stick.cs`.
+Code: `scripts/modules/Tentacle.cs`, `scripts/physic/VerletPhysic.cs` (also contains `PointMass` and `Stick`).
 
 ## How it works
 
-A tentacle is a chain of points (`PointMass`) linked by sticks (`Stick`) of fixed length. This repository's code simulates it with Verlet integration. Only the body uses Godot's physics. At each physics step:
+A tentacle is a chain of points (`PointMass`) linked by sticks (`Stick`) of fixed length. `VerletPhysic`, an autoload, simulates the points and sticks of all the tentacles with Verlet integration. Only the body uses Godot's physics. At each physics step, each tentacle does steps 1 to 3, then `VerletPhysic` does step 4 for all of them:
 
 1. The first point is placed at the attach point on the body.
 2. `Push` (-1 to 1) pushes the second point around the attach point. `Bending` (0 to 1) sets the strength of the springs that straighten the tentacle. These forces only act on the tentacle's points.
@@ -17,5 +17,6 @@ A tentacle is a chain of points (`PointMass`) linked by sticks (`Stick`) of fixe
 
 - `Push` and `Bending` keep their value until changed. A force added with `AddForceToPoint` only lasts one step.
 - Points use global coordinates, so they do not follow when code moves the body. Call `Rebuild` afterwards to make the tentacle straight again.
+- Code that creates points and sticks must add them to `VerletPhysic`, and remove them when they are no longer used: otherwise they are simulated forever.
 - `_maxDragRate` limits the water's push, which would otherwise make the simulation unstable. All the body's tentacles share this limit. Dipus's default values reach it, so increasing `_waterPushForce` has no effect.
 - Changes to this physics affect trained policies: see `training.md`.

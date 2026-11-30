@@ -166,7 +166,7 @@ public partial class Dipus : ControllableAgent
         for (int i = 0; i < TentacleCount; i++)
             _tentacles[i] = new Tentacle { Name = $"Tentacle{i + 1}" };
         ApplyTentacles();
-        // Each tentacle builds its points in its _Ready, once the body is placed.
+        // Each tentacle builds its points when it enters the tree, once the body is placed.
         foreach (Tentacle t in _tentacles)
             _body.AddChild(t);
     }

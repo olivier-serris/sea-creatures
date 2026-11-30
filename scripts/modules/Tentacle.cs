@@ -46,19 +46,16 @@ public partial class Tentacle : Node2D
     public int PointCount => _points?.Length ?? 0;
     public Vector2 GetPointPosition(int i) => _points[i].Position; // global
     // The force acts during the next physics step only (no effect on point 0: pinned).
-    public void AddForceToPoint(int i, Vector2 force) => _points[i].AddForce(force);
+    public void AddForceToPoint(int i, Vector2 force) => VerletPhysic.AddForce(_points[i], force);
 
 
     public void Rebuild()
     {
+        Clear();
         // In a tool script the setters can run on load, before _body is assigned
         // and before the node is in the tree (global positions need the tree).
         if (_body == null || !IsInsideTree())
-        {
-            _points = null;
-            _sticks = null;
             return;
-        }
         _points = new PointMass[_nSegments];
         _sticks = new Stick[_nSegments - 1];
 
@@ -73,7 +70,16 @@ public partial class Tentacle : Node2D
                 _sticks[i - 1] = new Stick(_points[i - 1], _points[i], _segLength);
             }
         }
+        VerletPhysic.Add(_points, _sticks);
         QueueRedraw();
+    }
+
+    private void Clear()
+    {
+        if (_sticks != null)
+            VerletPhysic.Remove(_points, _sticks);
+        _points = null;
+        _sticks = null;
     }
 
     [ExportGroup("Motor")]
@@ -153,7 +159,7 @@ public partial class Tentacle : Node2D
         // _points[0] is the attach point, _points[1] the first free point.
         Vector2 radius = _points[1].Position - _points[0].Position;
         Vector2 tangent = radius.Rotated(Mathf.Pi / 2f).Normalized();
-        _points[1].AddForce(tangent * Mathf.Clamp(Push, -1f, 1f) * _maxForce);
+        VerletPhysic.AddForce(_points[1], tangent * Mathf.Clamp(Push, -1f, 1f) * _maxForce);
     }
 
     // Pull each point towards the straight continuation of its parent segment, with the spring
@@ -173,7 +179,7 @@ public partial class Tentacle : Node2D
                 parentHeading = _points[i - 1].Position - _points[i - 2].Position;
             Vector2 restTarget = _points[i - 1].Position + parentHeading;
             Vector2 force = (restTarget - _points[i].Position) * k;
-            _points[i].AddForce(force);
+            VerletPhysic.AddForce(_points[i], force);
         }
     }
 
@@ -216,10 +222,11 @@ public partial class Tentacle : Node2D
         }
     }
 
-    public override void _Ready()
-    {
-        Rebuild();
-    }
+    // Not _Ready, which does not run again when the node is removed from the tree then added back.
+    public override void _EnterTree() => Rebuild();
+    public override void _ExitTree() => Clear();
+
+    // VerletPhysic then moves the points and applies the sticks, in the same frame.
     public override void _PhysicsProcess(double delta)
     {
         if (Engine.IsEditorHint())
@@ -231,18 +238,6 @@ public partial class Tentacle : Node2D
         ApplyPushForce();
         ApplyBendingForces();
         ApplyWaterDragForces(delta);
-
-        foreach (PointMass p in _points)
-        {
-            p.Update((float)delta);
-        }
-        for (int iter = 0; iter < 5; iter++)
-        {
-            foreach (Stick s in _sticks)
-            {
-                s.Update();
-            }
-        }
         QueueRedraw();
     }
 

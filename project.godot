@@ -14,6 +14,10 @@ config/name="Sea Creatures"
 config/features=PackedStringArray("4.7", "C#", "Forward Plus")
 config/icon="res://icon.svg"
 
+[autoload]
+
+VerletPhysic="*res://scripts/physic/VerletPhysic.cs"
+
 [display]
 
 window/size/viewport_width=1280

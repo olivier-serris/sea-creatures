@@ -13,3 +13,6 @@ Videos/
 
 # Training runs
 runs/
+
+# Obsidian settings
+.obsidian/

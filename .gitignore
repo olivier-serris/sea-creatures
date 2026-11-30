@@ -12,7 +12,8 @@ __pycache__/
 Videos/
 
 # Training runs
-runs/
+runs/*
+!runs/.gdignore
 
 # Obsidian settings
 .obsidian/

@@ -9,12 +9,10 @@ using GodotGymnasium;
 /// When ready, builds its creature as a child (a CircleBody with two Tentacles), at the position and
 /// rotation of the parent Node2D (or at the origin). Defaults: the values of Dipus.tscn.
 ///
-/// Action (Box, 4, each in [-1, 1]): [motor 1, motor 2, bending 1, bending 2].
+/// Action (Box, 2, each in [-1, 1]): [motor 1, motor 2].
 /// - motor i: a force pushing tentacle i's first free point around its attach point, tangent to that
 ///   circle: the sign sets the direction, the size the force (times MotorMaxForce). Mirrored: the same
 ///   value on both tentacles is a symmetric stroke.
-/// - bending i: in [0, 1] (negative: 0), scales tentacle i's bending springs (TentacleBendingSpringK).
-///   Without an action, there is no bending force.
 /// Held until the next action: the tentacles apply it at every physics step, so it acts during all the
 /// ActionRepeat frames of a decision.
 /// Observation, all in the body's frame (it turns with the body, like the tentacles' joint angles).
@@ -34,7 +32,7 @@ public partial class Dipus : ControllableAgent
     const int TentacleCount = 2;
 
     public override ActionType ActionType => ActionType.Box;
-    public override int ActionSize => 2 * TentacleCount; // motors, then bendings
+    public override int ActionSize => TentacleCount; // one motor per tentacle
 
     // ---- Body ---------------------------------------------------------------
 
@@ -210,10 +208,7 @@ public partial class Dipus : ControllableAgent
     public override void ApplyAction(ReadOnlySpan<float> action)
     {
         for (int i = 0; i < TentacleCount; i++)
-        {
             _tentacles[i].Push = Side(i) * action[i];
-            _tentacles[i].Bending = action[TentacleCount + i];
-        }
     }
 
     public override float[] GetObservation()

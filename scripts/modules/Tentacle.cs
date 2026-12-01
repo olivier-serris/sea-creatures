@@ -145,12 +145,10 @@ public partial class Tentacle : Node2D
         return rates;
     }
 
-    // Controls, held: applied at every physics step until changed (e.g. by Dipus.ApplyAction).
+    // Control, held: applied at every physics step until changed (e.g. by Dipus.ApplyAction).
     // Push in [-1, 1]: pushes the first free point around the attach point, tangent to the circle it
     // moves on. The sign sets the direction (+: clockwise on screen), the size the force (times _maxForce).
     public float Push { get; set; } = 0f;
-    // Bending in [0, 1]: scales the bending springs (_bendingSpringK). 0: no bending force.
-    public float Bending { get; set; } = 0f;
 
     private void ApplyPushForce()
     {
@@ -162,13 +160,10 @@ public partial class Tentacle : Node2D
         VerletPhysic.AddForce(_points[1], tangent * Mathf.Clamp(Push, -1f, 1f) * _maxForce);
     }
 
-    // Pull each point towards the straight continuation of its parent segment, with the spring
-    // force times Bending.
+    // Springs that straighten the tentacle: pull each point towards the straight continuation of
+    // its parent segment.
     private void ApplyBendingForces()
     {
-        float k = _bendingSpringK * Mathf.Clamp(Bending, 0f, 1f);
-        if (k == 0f)
-            return;
         for (int i = 1; i < _points.Length; i++)
         {
             // The first link has no parent segment: its rest direction is the tentacle's outward direction.
@@ -178,7 +173,7 @@ public partial class Tentacle : Node2D
             else
                 parentHeading = _points[i - 1].Position - _points[i - 2].Position;
             Vector2 restTarget = _points[i - 1].Position + parentHeading;
-            Vector2 force = (restTarget - _points[i].Position) * k;
+            Vector2 force = (restTarget - _points[i].Position) * _bendingSpringK;
             VerletPhysic.AddForce(_points[i], force);
         }
     }

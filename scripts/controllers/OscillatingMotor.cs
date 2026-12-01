@@ -2,8 +2,7 @@ using Godot;
 
 /// <summary>
 /// The tentacle's former motor, as a controller for one Tentacle: a PD controller pulls its first free
-/// point towards a target angle swinging as a sine, and the bending forces are applied at full strength.
-/// Holding Space pauses both.
+/// point towards a target angle swinging as a sine. Holding Space pauses it.
 /// </summary>
 public partial class OscillatingMotor : Node
 {
@@ -42,9 +41,7 @@ public partial class OscillatingMotor : Node
 
     public override void _PhysicsProcess(double delta)
     {
-        bool paused = Input.IsKeyPressed(Key.Space);
-        Tentacle.Bending = paused ? 0f : 1f; // held by the tentacle, applied after this force
-        if (paused || Tentacle.PointCount < 2)
+        if (Input.IsKeyPressed(Key.Space) || Tentacle.PointCount < 2)
             return;
         MoveTail(delta);
     }

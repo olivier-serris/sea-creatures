@@ -82,14 +82,9 @@ public partial class Tentacle : Node2D
         _sticks = null;
     }
 
-    [ExportGroup("Motor")]
-    // Force pushing the first free point at action ±1.
-    [Export]
-    private float _maxForce = 500f;
-
     // Sets the tentacle from code (e.g. Dipus), then rebuilds it straight.
     public void Configure(RigidBody2D body, int nSegments, int segLength, float mass, float decay,
-        float bendingSpringK, float waterPushForce, float maxDragRate, float maxForce)
+        float bendingSpringK, float waterPushForce, float maxDragRate)
     {
         _body = body;
         _nSegments = nSegments;
@@ -99,7 +94,6 @@ public partial class Tentacle : Node2D
         _bendingSpringK = bendingSpringK;
         _waterPushForce = waterPushForce;
         _maxDragRate = maxDragRate;
-        _maxForce = maxForce;
         Rebuild();
     }
 
@@ -145,19 +139,16 @@ public partial class Tentacle : Node2D
         return rates;
     }
 
-    // Control, held: applied at every physics step until changed (e.g. by Dipus.ApplyAction).
-    // Push in [-1, 1]: pushes the first free point around the attach point, tangent to the circle it
-    // moves on. The sign sets the direction (+: clockwise on screen), the size the force (times _maxForce).
-    public float Push { get; set; } = 0f;
-
-    private void ApplyPushForce()
+    // Pushes the first free point around the attach point, tangent to the circle it moves on, during
+    // the next physics step only. The sign of force sets the direction (+: clockwise on screen).
+    public void Push(float force)
     {
-        if (Push == 0f || _points.Length < 2)
+        if (PointCount < 2)
             return;
-        // _points[0] is the attach point, _points[1] the first free point.
-        Vector2 radius = _points[1].Position - _points[0].Position;
+        // Not _points[0]: it may not have followed the body yet in this step.
+        Vector2 radius = _points[1].Position - GlobalPosition;
         Vector2 tangent = radius.Rotated(Mathf.Pi / 2f).Normalized();
-        VerletPhysic.AddForce(_points[1], tangent * Mathf.Clamp(Push, -1f, 1f) * _maxForce);
+        AddForceToPoint(1, tangent * force);
     }
 
     // Springs that straighten the tentacle: pull each point towards the straight continuation of
@@ -230,7 +221,6 @@ public partial class Tentacle : Node2D
         if (_points == null)
             return;
         _points[0].Position = GlobalPosition;
-        ApplyPushForce();
         ApplyBendingForces();
         ApplyWaterDragForces(delta);
         QueueRedraw();

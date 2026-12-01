@@ -23,8 +23,6 @@ public partial class KeyboardController : Node
 
     public override void _Ready()
     {
-        // Run before the tentacles' own _PhysicsProcess so the force is used in the same frame.
-        ProcessPhysicsPriority = int.MinValue;
         if (GetTree().CurrentScene is GymBridge)
         {
             SetPhysicsProcess(false); // training: actions come from Python

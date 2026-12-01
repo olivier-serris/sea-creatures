@@ -10,5 +10,5 @@ Code: `scripts/controllers/`.
 
 A new script that moves a creature must:
 
-- run before the tentacles (`ProcessPhysicsPriority = int.MinValue`), or its action is applied one physics step late;
+- apply its action at every physics step: a push only lasts one step;
 - if it is in a training scene, turn itself off during training like `KeyboardController`, or it replaces the actions sent by Python without any error.

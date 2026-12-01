@@ -13,8 +13,8 @@ using GodotGymnasium;
 /// - motor i: a force pushing tentacle i's first free point around its attach point, tangent to that
 ///   circle: the sign sets the direction, the size the force (times MotorMaxForce). Mirrored: the same
 ///   value on both tentacles is a symmetric stroke.
-/// Held until the next action: the tentacles apply it at every physics step, so it acts during all the
-/// ActionRepeat frames of a decision.
+/// The force only lasts one physics step: ApplyAction must be called at every step, as the addon does
+/// (it repeats each action for ActionRepeat steps).
 /// Observation, all in the body's frame (it turns with the body, like the tentacles' joint angles).
 /// Nothing is clipped: joint angles are exactly in [-1, 1], the other values are divided by a typical
 /// value (their ...Scale) and can go above 1:
@@ -93,12 +93,10 @@ public partial class Dipus : ControllableAgent
 
     // ---- Motor ----------------------------------------------------------------
 
-    private float _motorMaxForce = 500f;
-
     /// Force pushing each tentacle's first free point at an action of ±1.
     [ExportGroup("Motor", "Motor")]
     [Export(PropertyHint.Range, "0,10000,or_greater"), AgentParameter]
-    public float MotorMaxForce { get => _motorMaxForce; set { _motorMaxForce = value; ApplyTentacles(); } }
+    public float MotorMaxForce { get; set; } = 500f;
 
     // ---- Goal -------------------------------------------------------------------
 
@@ -189,8 +187,7 @@ public partial class Dipus : ControllableAgent
             float attachAngle = Side(i) * Mathf.DegToRad(_tentacleAttachAngleDeg);
             _tentacles[i].Position = Vector2.FromAngle(attachAngle) * _tentacleAttachDistance;
             _tentacles[i].Configure(_body, _tentacleSegments, _tentacleSegmentLength, _tentacleSegmentMass,
-                _tentacleDecay, _tentacleBendingSpringK, _tentacleWaterPushForce, _tentacleMaxDragRate,
-                _motorMaxForce);
+                _tentacleDecay, _tentacleBendingSpringK, _tentacleWaterPushForce, _tentacleMaxDragRate);
         }
     }
 
@@ -208,7 +205,7 @@ public partial class Dipus : ControllableAgent
     public override void ApplyAction(ReadOnlySpan<float> action)
     {
         for (int i = 0; i < TentacleCount; i++)
-            _tentacles[i].Push = Side(i) * action[i];
+            _tentacles[i].Push(Side(i) * Mathf.Clamp(action[i], -1f, 1f) * MotorMaxForce);
     }
 
     public override float[] GetObservation()

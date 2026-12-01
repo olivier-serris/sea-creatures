@@ -29,8 +29,6 @@ public partial class OscillatingMotor : Node
 
     public override void _Ready()
     {
-        // Run before the tentacle's own _PhysicsProcess so the forces are used in the same frame.
-        ProcessPhysicsPriority = int.MinValue;
         _time = SwingsUpFirst ? Period / 2 : 0;
         if (Tentacle == null)
         {

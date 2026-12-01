@@ -8,7 +8,7 @@ Code: `scripts/creatures/Dipus.cs` (creature), `scripts/envs/DipusEnv.cs` (train
 
 `Dipus.cs` creates the body (`CircleBody`, a Godot `RigidBody2D` drawn as a circle) and the tentacles.
 
-- **Action:** one push per tentacle (-1 to 1), then one bending strength per tentacle (0 to 1, negative values count as 0). The same pushes on both tentacles make a symmetric movement.
+- **Action:** one push per tentacle (-1 to 1). The same pushes on both tentacles make a symmetric movement.
 - **Observation:** the goal's position, the body's velocity and rotation speed, then each tentacle's joint angles and their speeds. Everything is relative to the body's direction.
 - To move Dipus from code, call `Teleport`: moving only the body leaves the tentacles behind.
 

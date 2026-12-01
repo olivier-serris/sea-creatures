@@ -7,7 +7,6 @@ using GodotGymnasium;
 /// +1 pushes a tentacle away from the body's x axis, -1 towards it. With the default keys and the
 /// creature in its start orientation (facing left, Tentacle2 above, Tentacle1 below), each key moves
 /// its tentacle's tip the way it points: W/S the upper tentacle, Up/Down the lower one.
-/// Bending: full on both tentacles while any of these keys is pressed, none otherwise.
 /// Disabled during training.
 /// </summary>
 public partial class KeyboardController : Node
@@ -40,10 +39,7 @@ public partial class KeyboardController : Node
 
     public override void _PhysicsProcess(double delta)
     {
-        bool anyKey = Input.IsKeyPressed(Tentacle1Plus) || Input.IsKeyPressed(Tentacle1Minus)
-                   || Input.IsKeyPressed(Tentacle2Plus) || Input.IsKeyPressed(Tentacle2Minus);
-        float bending = anyKey ? 1f : 0f;
-        Agent.ApplyAction([Axis(Tentacle1Minus, Tentacle1Plus), Axis(Tentacle2Minus, Tentacle2Plus), bending, bending]);
+        Agent.ApplyAction([Axis(Tentacle1Minus, Tentacle1Plus), Axis(Tentacle2Minus, Tentacle2Plus)]);
     }
 
     // -1, 0 or +1 (both keys: 0).

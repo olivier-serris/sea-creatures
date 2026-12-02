@@ -6,9 +6,9 @@ using GodotGymnasium;
 
 /// <summary>
 /// A circle body with two tentacles, mirrored about the body's x axis, swimming by swinging them.
-/// The creature is the scene dipus.tscn: a CircleBody (the root) with Tentacle1, Tentacle2 and this node.
-/// Its settings are set here: this node copies them to the body and both tentacles, also in the editor,
-/// so values set directly on the body or a tentacle are overwritten.
+/// The creature is the scene dipus.tscn: this node (the root), its Body (a CircleBody) and the body's
+/// Tentacle1 and Tentacle2. Its settings are set here: this node copies them to the body and both
+/// tentacles, also in the editor, so values set directly on the body or a tentacle are overwritten.
 ///
 /// Action (Box, 2, each in [-1, 1]): [motor 1, motor 2].
 /// - motor i: a force pushing tentacle i's first free point around its attach point, tangent to that
@@ -122,7 +122,7 @@ public partial class Dipus : ControllableAgent
 
     public override void _Ready()
     {
-        _body = GetParent<CircleBody>();
+        _body = GetNode<CircleBody>("Body");
         _tentacles = new Tentacle[TentacleCount];
         for (int i = 0; i < TentacleCount; i++)
             _tentacles[i] = _body.GetNode<Tentacle>($"Tentacle{i + 1}");

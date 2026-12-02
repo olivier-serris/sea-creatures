@@ -6,21 +6,19 @@
 
 [node name="DipusEnv" type="Node" unique_id=47453977 node_paths=PackedStringArray("Agent")]
 script = ExtResource("3_env")
-Agent = NodePath("Canvas/Dipus/Agent")
+Agent = NodePath("Canvas/Dipus")
 MaxEpisodeSteps = 200
 
 [node name="Canvas" type="Node2D" parent="." unique_id=842497239]
 
 [node name="Dipus" parent="Canvas" unique_id=2145971165 instance=ExtResource("1_dipus")]
-
-[node name="Agent" parent="Canvas/Dipus" index="3"]
 ActionRepeat = 4
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1189557043]
 
 [node name="KeyboardController" type="Node" parent="." unique_id=540617440 node_paths=PackedStringArray("Agent")]
 script = ExtResource("2_keyboard")
-Agent = NodePath("../Canvas/Dipus/Agent")
+Agent = NodePath("../Canvas/Dipus")
 Tentacle1Plus = 4194320
 Tentacle1Minus = 4194322
 Tentacle2Plus = 4194319

@@ -11,13 +11,13 @@
 
 [node name="Motor1" type="Node" parent="." unique_id=1918190301 node_paths=PackedStringArray("Tentacle")]
 script = ExtResource("2_motor")
-Tentacle = NodePath("../Dipus/Tentacle1")
+Tentacle = NodePath("../Dipus/Body/Tentacle1")
 SwingsUpFirst = false
 Kp = 150.0
 
 [node name="Motor2" type="Node" parent="." unique_id=1699175863 node_paths=PackedStringArray("Tentacle")]
 script = ExtResource("2_motor")
-Tentacle = NodePath("../Dipus/Tentacle2")
+Tentacle = NodePath("../Dipus/Body/Tentacle2")
 Kp = 150.0
 
 [editable path="Dipus"]

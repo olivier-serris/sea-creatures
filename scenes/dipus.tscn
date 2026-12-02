@@ -1,0 +1,45 @@
+[gd_scene format=3 uid="uid://b515zp3x2c3b7"]
+
+[ext_resource type="Script" uid="uid://dxmt8l6x6um7a" path="res://scripts/modules/CircleBody.cs" id="1_body"]
+[ext_resource type="Script" uid="uid://yvmehr188tf" path="res://scripts/modules/Tentacle.cs" id="2_tentacle"]
+[ext_resource type="Script" uid="uid://ewi56mi8w4sv" path="res://scripts/creatures/Dipus.cs" id="3_dipus"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+resource_local_to_scene = true
+radius = 8.0
+
+[node name="Dipus" type="RigidBody2D" unique_id=1181340225]
+mass = 10.0
+gravity_scale = 0.0
+inertia = 1000.0
+linear_damp = 0.5
+angular_damp = 1.0
+script = ExtResource("1_body")
+
+[node name="CircleShape2D" type="CollisionShape2D" parent="." unique_id=2083249178]
+shape = SubResource("CircleShape2D_body")
+
+[node name="Tentacle1" type="Node2D" parent="." unique_id=1880952576]
+position = Vector2(3, 3)
+script = ExtResource("2_tentacle")
+NSegments = 5
+_segLength = 12
+_mass = 1.0
+_decay = 6.0
+_bendingSpringK = 100.0
+_waterPushForce = 8.0
+_maxDragRate = 16.0
+
+[node name="Tentacle2" type="Node2D" parent="." unique_id=409590354]
+position = Vector2(3, -3)
+script = ExtResource("2_tentacle")
+NSegments = 5
+_segLength = 12
+_mass = 1.0
+_decay = 6.0
+_bendingSpringK = 100.0
+_waterPushForce = 8.0
+_maxDragRate = 16.0
+
+[node name="Agent" type="Node" parent="." unique_id=326121280]
+script = ExtResource("3_dipus")

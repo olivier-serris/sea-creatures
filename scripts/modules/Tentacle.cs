@@ -5,10 +5,9 @@ using System;
 public partial class Tentacle : Node2D
 {
 
-    [ExportGroup("Body")]
-    [Export]
-    private RigidBody2D _body;
-    [ExportGroup("Tentacle")]
+    // The body it is attached to and pushes: its parent.
+    private RigidBody2D Body => GetParent() as RigidBody2D;
+
     private int _nSegments = 6;
     [Export]
     public int NSegments
@@ -39,7 +38,7 @@ public partial class Tentacle : Node2D
     private Stick[] _sticks = null;
 
     // Outward direction: from the body center through the attach point (this node).
-    public Vector2 OutwardDir => (GlobalPosition - _body.GlobalPosition).Normalized();
+    public Vector2 OutwardDir => (GlobalPosition - Body.GlobalPosition).Normalized();
 
     // For controllers. Point 0 is the attach point (pinned), point 1 the first free point.
     public int SegLength => _segLength;
@@ -52,9 +51,9 @@ public partial class Tentacle : Node2D
     public void Rebuild()
     {
         Clear();
-        // In a tool script the setters can run on load, before _body is assigned
-        // and before the node is in the tree (global positions need the tree).
-        if (_body == null || !IsInsideTree())
+        // In a tool script the setters can run on load, before the node has its parent
+        // and before it is in the tree (global positions need the tree).
+        if (Body == null || !IsInsideTree())
             return;
         _points = new PointMass[_nSegments];
         _sticks = new Stick[_nSegments - 1];
@@ -83,10 +82,9 @@ public partial class Tentacle : Node2D
     }
 
     // Sets the tentacle from code (e.g. Dipus), then rebuilds it straight.
-    public void Configure(RigidBody2D body, int nSegments, int segLength, float mass, float decay,
+    public void Configure(int nSegments, int segLength, float mass, float decay,
         float bendingSpringK, float waterPushForce, float maxDragRate)
     {
-        _body = body;
         _nSegments = nSegments;
         _segLength = segLength;
         _mass = mass;
@@ -120,7 +118,7 @@ public partial class Tentacle : Node2D
             return rates;
         float dt = (float)GetPhysicsProcessDeltaTime();
         // The first joint is measured from the outward direction, which turns with the body.
-        float parentRate = _body.AngularVelocity;
+        float parentRate = Body.AngularVelocity;
         for (int i = 0; i < rates.Length; i++)
         {
             PointMass start = _points[i];
@@ -171,12 +169,12 @@ public partial class Tentacle : Node2D
         float k = _waterPushForce * _segLength;
 
         int tentacles = 0;
-        foreach (Node child in _body.GetChildren())
+        foreach (Node child in Body.GetChildren())
             if (child is Tentacle)
                 tentacles++;
 
         // How easily the body moves when pushed at the attach point (mass and inertia Godot uses).
-        var state = PhysicsServer2D.BodyGetDirectState(_body.GetRid());
+        var state = PhysicsServer2D.BodyGetDirectState(Body.GetRid());
         float invMeff = state.InverseMass + offset.LengthSquared() * state.InverseInertia;
         float kMax = _maxDragRate / (_sticks.Length * Mathf.Max(tentacles, 1) * invMeff);
         return Mathf.Min(k, kMax);
@@ -187,7 +185,7 @@ public partial class Tentacle : Node2D
     public void ApplyWaterDragForces(double delta)
     {
         // ApplyForce wants a global force and a global offset from the body's origin.
-        Vector2 offset = GlobalPosition - _body.GlobalPosition;
+        Vector2 offset = GlobalPosition - Body.GlobalPosition;
         float k = DragCoefficient(offset);
         foreach (Stick s in _sticks)
         {
@@ -199,12 +197,23 @@ public partial class Tentacle : Node2D
             Vector2 normal = -(end.Position - start.Position + end.LastPosition - start.LastPosition).Orthogonal().Normalized();
             float dragStrength = velSeg.Dot(normal);
             Vector2 force = -k * dragStrength * normal;
-            _body.ApplyForce(force, offset);
+            Body.ApplyForce(force, offset);
         }
     }
 
     // Not _Ready, which does not run again when the node is removed from the tree then added back.
-    public override void _EnterTree() => Rebuild();
+    public override void _EnterTree()
+    {
+        // In the editor, nothing moves the points: rebuild when the tentacle or its body is moved.
+        SetNotifyTransform(Engine.IsEditorHint());
+        Rebuild();
+    }
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationTransformChanged)
+            Rebuild();
+    }
     public override void _ExitTree() => Clear();
 
     // VerletPhysic then moves the points and applies the sticks, in the same frame.

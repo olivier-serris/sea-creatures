@@ -6,8 +6,9 @@ using GodotGymnasium;
 
 /// <summary>
 /// A circle body with two tentacles, mirrored about the body's x axis, swimming by swinging them.
-/// When ready, builds its creature as a child (a CircleBody with two Tentacles), at the position and
-/// rotation of the parent Node2D (or at the origin). Defaults: the values of Dipus.tscn.
+/// The creature is the scene dipus.tscn: a CircleBody (the root) with Tentacle1, Tentacle2 and this node.
+/// Its settings are set here: this node copies them to the body and both tentacles, also in the editor,
+/// so values set directly on the body or a tentacle are overwritten.
 ///
 /// Action (Box, 2, each in [-1, 1]): [motor 1, motor 2].
 /// - motor i: a force pushing tentacle i's first free point around its attach point, tangent to that
@@ -17,7 +18,7 @@ using GodotGymnasium;
 /// [AgentParameter]: everything that changes what the policy sees or how its actions move the creature.
 /// A tentacle setting changed after _Ready rebuilds the tentacles straight.
 /// </summary>
-[GlobalClass]
+[Tool, GlobalClass]
 public partial class Dipus : ControllableAgent
 {
     const int TentacleCount = 2;
@@ -49,7 +50,7 @@ public partial class Dipus : ControllableAgent
     // ---- Tentacles (both the same, mirrored) ---------------------------------
 
     private float _tentacleAttachAngleDeg = 45f;
-    private float _tentacleAttachDistance = 3f * Mathf.Sqrt2; // Dipus.tscn: attached at (3, ±3)
+    private float _tentacleAttachDistance = 3f * Mathf.Sqrt2; // attached at (3, ±3)
     private int _tentacleSegments = 5;
     private int _tentacleSegmentLength = 12;
     private float _tentacleSegmentMass = 1f;
@@ -121,25 +122,13 @@ public partial class Dipus : ControllableAgent
 
     public override void _Ready()
     {
-        _body = new CircleBody { Name = "Body", GravityScale = 0f };
-        // CircleBody sizes the shape of its child named CircleShape2D.
-        _body.AddChild(new CollisionShape2D { Name = "CircleShape2D", Shape = new CircleShape2D() });
-        ApplyBody();
-        AddChild(_body);
-        if (GetParent() is Node2D spawn)
-        {
-            _body.GlobalPosition = spawn.GlobalPosition;
-            _body.GlobalRotation = spawn.GlobalRotation;
-        }
-        Goal = _body.GlobalPosition;
-
+        _body = GetParent<CircleBody>();
         _tentacles = new Tentacle[TentacleCount];
         for (int i = 0; i < TentacleCount; i++)
-            _tentacles[i] = new Tentacle { Name = $"Tentacle{i + 1}" };
+            _tentacles[i] = _body.GetNode<Tentacle>($"Tentacle{i + 1}");
+        ApplyBody();
         ApplyTentacles();
-        // Each tentacle builds its points when it enters the tree, once the body is placed.
-        foreach (Tentacle t in _tentacles)
-            _body.AddChild(t);
+        Goal = _body.GlobalPosition;
     }
 
     private void ApplyBody()
@@ -161,7 +150,7 @@ public partial class Dipus : ControllableAgent
         {
             float attachAngle = Side(i) * Mathf.DegToRad(_tentacleAttachAngleDeg);
             _tentacles[i].Position = Vector2.FromAngle(attachAngle) * _tentacleAttachDistance;
-            _tentacles[i].Configure(_body, _tentacleSegments, _tentacleSegmentLength, _tentacleSegmentMass,
+            _tentacles[i].Configure(_tentacleSegments, _tentacleSegmentLength, _tentacleSegmentMass,
                 _tentacleDecay, _tentacleBendingSpringK, _tentacleWaterPushForce, _tentacleMaxDragRate);
         }
     }

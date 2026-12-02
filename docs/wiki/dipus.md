@@ -2,11 +2,13 @@
 
 A round body with two mirrored tentacles (see `tentacle.md`). It learns to swim to a goal and stay there.
 
-Code: `scripts/creatures/Dipus.cs` (creature), `scripts/envs/DipusEnv.cs` (training task).
+Code: `scenes/dipus.tscn` and `scripts/creatures/Dipus.cs` (creature), `scripts/envs/DipusEnv.cs` (training task).
 
 ## Creature
 
-`Dipus.cs` creates the body (`CircleBody`, a Godot `RigidBody2D` drawn as a circle) and the tentacles.
+To add a Dipus to a scene, instance `dipus.tscn`: the body (`CircleBody`, a Godot `RigidBody2D` drawn as a circle) with `Tentacle1`, `Tentacle2` and the `Agent` node (`Dipus.cs`).
+
+- **Settings:** set them on `Agent`. It copies them to the body and both tentacles (mirrored), also in the editor, so values set directly on the body or a tentacle are overwritten.
 
 - **Action:** one push per tentacle (-1 to 1). The same pushes on both tentacles make a symmetric movement.
 - **Observation:** the goal's position, the body's velocity and rotation speed, then each tentacle's joint angles and their speeds. Everything is relative to the body's direction.
@@ -20,4 +22,4 @@ Dipus starts in the center, facing a random direction, with the goal at a random
 
 - `dipus_agent.tscn`: training. When run directly, the keyboard controls Dipus.
 - `dipus_play.tscn`: a policy controls Dipus, and a click sets the goal. `ModelPath` on `NNController` sets the policy file. Training does not update it.
-- `Dipus.tscn`: an earlier version, replaced by `Dipus.cs`. Its tentacles swing in a fixed rhythm, without a policy. It is still the main scene in `project.godot`.
+- `dipus_motor.tscn`: two `OscillatingMotor`s swing the tentacles in a fixed rhythm, without a policy.

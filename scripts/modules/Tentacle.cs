@@ -214,6 +214,7 @@ public partial class Tentacle : Node2D
         if (what == NotificationTransformChanged)
             Rebuild();
     }
+
     public override void _ExitTree() => Clear();
 
     // VerletPhysic then moves the points and applies the sticks, in the same frame.

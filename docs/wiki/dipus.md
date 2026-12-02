@@ -14,7 +14,7 @@ Code: `scripts/creatures/Dipus.cs` (creature), `scripts/envs/DipusEnv.cs` (train
 
 ## Training task
 
-Dipus starts in the center, facing a random direction, with the goal at a random position around it. The reward is the progress made towards the goal (negative when moving away), plus `InGoalReward` at each agent step in the goal. Reaching the goal does not end the episode.
+Dipus starts in the center, facing a random direction, with the goal at a random position around it. The reward is +1 when the goal is reached. Reaching the goal does not end the episode.
 
 ## Scenes
 

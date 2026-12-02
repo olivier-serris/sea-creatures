@@ -113,28 +113,23 @@ public partial class Tentacle : Node2D
         }
         return angles;
     }
-
-    // Angular velocity (rad/s) of each joint: how fast GetJointAngles changes. NSegments - 1 values.
     public float[] GetJointAngularVelocities()
     {
         var rates = new float[Math.Max(_nSegments - 1, 0)];
         if (_points == null)
             return rates;
         float dt = (float)GetPhysicsProcessDeltaTime();
-        // The attach point (pinned: no velocity of its own) moves with the body: v + ω × r.
-        Vector2 r = GlobalPosition - _body.GlobalPosition;
-        Vector2 startVelocity = _body.LinearVelocity + _body.AngularVelocity * new Vector2(-r.Y, r.X);
         // The first joint is measured from the outward direction, which turns with the body.
         float parentRate = _body.AngularVelocity;
         for (int i = 0; i < rates.Length; i++)
         {
+            PointMass start = _points[i];
             PointMass end = _points[i + 1];
-            Vector2 endVelocity = (end.Position - end.LastPosition) / dt;
-            Vector2 segment = end.Position - _points[i].Position;
-            float segmentRate = segment.Cross(endVelocity - startVelocity) / segment.LengthSquared();
+            Vector2 segment = end.Position - start.Position;
+            Vector2 relativeVelocity = ((end.Position - end.LastPosition) - (start.Position - start.LastPosition)) / dt;
+            float segmentRate = segment.Cross(relativeVelocity) / segment.LengthSquared();
             rates[i] = segmentRate - parentRate;
             parentRate = segmentRate;
-            startVelocity = endVelocity;
         }
         return rates;
     }
@@ -220,6 +215,7 @@ public partial class Tentacle : Node2D
 
         if (_points == null)
             return;
+        _points[0].LastPosition = _points[0].Position;
         _points[0].Position = GlobalPosition;
         ApplyBendingForces();
         ApplyWaterDragForces(delta);

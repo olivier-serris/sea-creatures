@@ -64,7 +64,6 @@ public partial class VerletPhysic : Node
     {
         if (p.Pinned)
         {
-            p.LastPosition = p.Position;
             p.Acceleration = Vector2.Zero;
             return;
         }

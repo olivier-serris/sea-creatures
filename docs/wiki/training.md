@@ -14,7 +14,7 @@ To quickly check that training runs (not that the creature learns), add `--n-ins
 - `train.py` runs many copies of the training scene at once.
 - Each action is held for `ActionRepeat` physics steps, then the reward is computed: this is one **agent step**. An episode lasts at most `MaxEpisodeSteps` agent steps. Values set in the training scene replace the defaults in the code.
 - Each run is saved in `runs/` (not in git): `policy.onnx`, results (`progress.csv`) and settings (`config.json`).
-- `config.json` only includes env settings passed to `train.py`, e.g. `--env InGoalReward=0.5`. To compare values, pass the setting in every run, even for its default.
+- `config.json` only includes env settings passed to `train.py`. To compare values, pass the setting in every run, even for its default.
 - To play another policy without editing the scene, add `-- --model=/absolute/path/to/policy.onnx` to the Godot command.
 
 ## Changes that affect trained policies

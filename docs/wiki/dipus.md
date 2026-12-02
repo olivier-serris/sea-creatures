@@ -9,7 +9,7 @@ Code: `scenes/dipus.tscn` and `scripts/creatures/Dipus.cs` (creature), `scripts/
 To add a Dipus to a scene, instance `dipus.tscn`: its root (`Dipus.cs`) has a `Body` (`CircleBody`, a Godot `RigidBody2D` drawn as a circle) with two children, `Tentacle1` and `Tentacle2`.
 
 - **Settings:** set them on the root. It copies them to the body and both tentacles (mirrored), also in the editor, so values set directly on the body or a tentacle are overwritten.
-- **Position:** the root is a `Node` (like every `ControllableAgent`), so it has no position. Dipus starts at the world's origin: to place it, call `Teleport`, or turn on Editable Children and move `Body`.
+- **Position:** the root is a `Node2D`, and the body starts where it is placed (drag the instance in the editor). Then the body swims away from it: the root does not follow.
 
 - **Action:** one push per tentacle (-1 to 1). The same pushes on both tentacles make a symmetric movement.
 - **Observation:** the goal's position, the body's velocity and rotation speed, then each tentacle's joint angles and their speeds. Everything is relative to the body's direction.

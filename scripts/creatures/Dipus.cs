@@ -6,9 +6,10 @@ using GodotGymnasium;
 
 /// <summary>
 /// A circle body with two tentacles, mirrored about the body's x axis, swimming by swinging them.
-/// The creature is the scene dipus.tscn: this node (the root), its Body (a CircleBody) and the body's
-/// Tentacle1 and Tentacle2. Its settings are set here: this node copies them to the body and both
-/// tentacles, also in the editor, so values set directly on the body or a tentacle are overwritten.
+/// The creature is the scene dipus.tscn: this node (the root: the body starts where it is placed), its
+/// Body (a CircleBody) and the body's Tentacle1 and Tentacle2. Its settings are set here: this node
+/// copies them to the body and both tentacles, also in the editor, so values set directly on the body
+/// or a tentacle are overwritten.
 ///
 /// Action (Box, 2, each in [-1, 1]): [motor 1, motor 2].
 /// - motor i: a force pushing tentacle i's first free point around its attach point, tangent to that
@@ -19,12 +20,12 @@ using GodotGymnasium;
 /// A tentacle setting changed after _Ready rebuilds the tentacles straight.
 /// </summary>
 [Tool, GlobalClass]
-public partial class Dipus : ControllableAgent
+public partial class Dipus : Node2D, IControllableAgent
 {
     const int TentacleCount = 2;
 
-    public override ActionType ActionType => ActionType.Box;
-    public override int ActionSize => TentacleCount; // one motor per tentacle
+    public ActionType ActionType => ActionType.Box;
+    public int ActionSize => TentacleCount; // one motor per tentacle
 
     // ---- Body ---------------------------------------------------------------
 
@@ -166,13 +167,13 @@ public partial class Dipus : ControllableAgent
             t.Rebuild();
     }
 
-    public override void ApplyAction(ReadOnlySpan<float> action)
+    public void ApplyAction(ReadOnlySpan<float> action)
     {
         for (int i = 0; i < TentacleCount; i++)
             _tentacles[i].Push(Side(i) * Mathf.Clamp(action[i], -1f, 1f) * MotorMaxForce);
     }
 
-    public override float[] GetObservation()
+    public float[] GetObservation()
     {
         var obs = new List<float>();
         // Global vectors into the body's frame.

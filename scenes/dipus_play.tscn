@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://breg0ujmwyw8m"]
 
-[ext_resource type="Script" uid="uid://ewi56mi8w4sv" path="res://scripts/creatures/Dipus.cs" id="1_dipus"]
+[ext_resource type="PackedScene" uid="uid://b515zp3x2c3b7" path="res://scenes/dipus.tscn" id="1_dipus"]
 [ext_resource type="Script" uid="uid://btjnb82gioutb" path="res://addons/godot_gymnasium/NNController.cs" id="2_nn"]
 [ext_resource type="Script" uid="uid://biss1ih1okx5x" path="res://scripts/controllers/ClickToSetGoal.cs" id="3_click"]
 
@@ -8,16 +8,13 @@
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1911699770]
 
-[node name="Dipus" type="Node2D" parent="." unique_id=1393954815]
-
-[node name="Agent" type="Node" parent="Dipus" unique_id=53679442]
-script = ExtResource("1_dipus")
+[node name="Dipus" parent="." unique_id=1393954815 instance=ExtResource("1_dipus")]
 
 [node name="NNController" type="Node" parent="." unique_id=1509821707 node_paths=PackedStringArray("Agents")]
 script = ExtResource("2_nn")
 ModelPath = "res://runs/dipus_agent_2026-12-01_162242/policy.onnx"
-Agents = [NodePath("../Dipus/Agent")]
+Agents = [NodePath("../Dipus")]
 
 [node name="ClickToSetGoal" type="Node2D" parent="." unique_id=2009233693 node_paths=PackedStringArray("Agent")]
 script = ExtResource("3_click")
-Agent = NodePath("../Dipus/Agent")
+Agent = NodePath("../Dipus")

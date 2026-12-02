@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://ervisx7h2nh"]
+
+[ext_resource type="PackedScene" uid="uid://b515zp3x2c3b7" path="res://scenes/dipus.tscn" id="1_dipus"]
+[ext_resource type="Script" uid="uid://486m1stjieab" path="res://scripts/controllers/OscillatingMotor.cs" id="2_motor"]
+
+[node name="DipusMotor" type="Node2D" unique_id=1296382065]
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1483560307]
+
+[node name="Dipus" parent="." unique_id=1259864943 instance=ExtResource("1_dipus")]
+
+[node name="Motor1" type="Node" parent="." unique_id=1918190301 node_paths=PackedStringArray("Tentacle")]
+script = ExtResource("2_motor")
+Tentacle = NodePath("../Dipus/Body/Tentacle1")
+SwingsUpFirst = false
+Kp = 150.0
+
+[node name="Motor2" type="Node" parent="." unique_id=1699175863 node_paths=PackedStringArray("Tentacle")]
+script = ExtResource("2_motor")
+Tentacle = NodePath("../Dipus/Body/Tentacle2")
+Kp = 150.0
+
+[editable path="Dipus"]

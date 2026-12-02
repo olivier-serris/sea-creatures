@@ -12,7 +12,7 @@
 
 [node name="NNController" type="Node" parent="." unique_id=1509821707 node_paths=PackedStringArray("Agents")]
 script = ExtResource("2_nn")
-ModelPath = "res://runs/dipus_agent_2026-12-01_162242/policy.onnx"
+ModelPath = "res://policies/dipus.onnx"
 Agents = [NodePath("../Dipus")]
 
 [node name="ClickToSetGoal" type="Node2D" parent="." unique_id=2009233693 node_paths=PackedStringArray("Agent")]

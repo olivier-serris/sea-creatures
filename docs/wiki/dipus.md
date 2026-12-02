@@ -22,5 +22,5 @@ Dipus starts in the center, facing a random direction, with the goal at a random
 ## Scenes
 
 - `dipus_agent.tscn`: training. When run directly, the keyboard controls Dipus.
-- `dipus_play.tscn`: a policy controls Dipus, and a click sets the goal. `ModelPath` on `NNController` sets the policy file. Training does not update it.
+- `dipus_play.tscn`: a policy controls Dipus, and a click sets the goal. It plays `policies/dipus.onnx`, which is in git (unlike `runs/`). Training does not update it: to play a new policy, copy its `runs/<run>/policy.onnx` there.
 - `dipus_motor.tscn`: two `OscillatingMotor`s swing the tentacles in a fixed rhythm, without a policy.

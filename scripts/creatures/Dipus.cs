@@ -11,17 +11,8 @@ using GodotGymnasium;
 ///
 /// Action (Box, 2, each in [-1, 1]): [motor 1, motor 2].
 /// - motor i: a force pushing tentacle i's first free point around its attach point, tangent to that
-///   circle: the sign sets the direction, the size the force (times MotorMaxForce). Mirrored: the same
-///   value on both tentacles is a symmetric stroke.
-/// The force only lasts one physics step: ApplyAction must be called at every step, as the addon does
-/// (it repeats each action for ActionRepeat steps).
+///   circle: the sign sets the direction, the size the force (times MotorMaxForce). 
 /// Observation, all in the body's frame (it turns with the body, like the tentacles' joint angles).
-/// Nothing is clipped: joint angles are exactly in [-1, 1], the other values are divided by a typical
-/// value (their ...Scale) and can go above 1:
-/// - goal - body position (2), over GoalDistanceScale;
-/// - body velocity (2) over ObservedSpeedScale, angular velocity (1) over ObservedAngularSpeedScale;
-/// - for each tentacle: its joint angles (TentacleSegments - 1, over π), then their angular velocities
-///   (TentacleSegments - 1, over ObservedJointSpeedScale). Tentacle 2's are mirrored, like the action.
 ///
 /// [AgentParameter]: everything that changes what the policy sees or how its actions move the creature.
 /// A tentacle setting changed after _Ready rebuilds the tentacles straight.
@@ -104,9 +95,6 @@ public partial class Dipus : ControllableAgent
     [ExportGroup("Goal", "Goal")]
     [Export(PropertyHint.Range, "1,500,or_greater"), AgentParameter]
     public float GoalRadius { get; set; } = 20f;
-    /// px: a goal this far is observed at distance 1 (farther: above 1).
-    [Export(PropertyHint.Range, "1,5000,or_greater"), AgentParameter]
-    public float GoalDistanceScale { get; set; } = 400f;
 
     /// Global position (px). At the body when ready.
     public Vector2 Goal { get; set; }
@@ -119,19 +107,6 @@ public partial class Dipus : ControllableAgent
     }
 
     public bool IsGoalReached => RelativeGoal.Length() < GoalRadius;
-
-    // ---- Observation ----------------------------------------------------------
-
-    /// px/s observed as 1 (faster: above 1).
-    [ExportGroup("Observation", "Observed")]
-    [Export(PropertyHint.Range, "1,2000,or_greater"), AgentParameter]
-    public float ObservedSpeedScale { get; set; } = 200f;
-    /// rad/s observed as 1 (faster: above 1).
-    [Export(PropertyHint.Range, "0.1,100,or_greater"), AgentParameter]
-    public float ObservedAngularSpeedScale { get; set; } = Mathf.Tau;
-    /// rad/s of a tentacle joint observed as 1 (faster: above 1).
-    [Export(PropertyHint.Range, "0.1,1000,or_greater"), AgentParameter]
-    public float ObservedJointSpeedScale { get; set; } = 4f * Mathf.Pi;
 
     // ---- Creature -------------------------------------------------------------
 
@@ -214,21 +189,25 @@ public partial class Dipus : ControllableAgent
         // Global vectors into the body's frame.
         Vector2 ToBody(Vector2 v) => v.Rotated(-Body.GlobalRotation);
 
-        Vector2 goal = ToBody(RelativeGoal) / GoalDistanceScale;
+        Vector2 goal = ToBody(RelativeGoal);
         obs.Add(goal.X);
         obs.Add(goal.Y);
 
-        Vector2 velocity = ToBody(Body.LinearVelocity) / ObservedSpeedScale;
+        Vector2 velocity = ToBody(Body.LinearVelocity);
         obs.Add(velocity.X);
         obs.Add(velocity.Y);
-        obs.Add(Body.AngularVelocity / ObservedAngularSpeedScale);
+        obs.Add(Body.AngularVelocity);
 
         for (int i = 0; i < TentacleCount; i++)
         {
             foreach (float angle in _tentacles[i].GetJointAngles())
-                obs.Add(Side(i) * angle / Mathf.Pi);
+            {
+                obs.Add((float)Math.Sin(angle));
+                obs.Add((float)Math.Cos(angle));
+            }
             foreach (float rate in _tentacles[i].GetJointAngularVelocities())
-                obs.Add(Side(i) * rate / ObservedJointSpeedScale);
+                obs.Add(rate);
+
         }
         return obs.ToArray();
     }

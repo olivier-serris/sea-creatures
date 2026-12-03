@@ -17,3 +17,9 @@ runs/*
 
 # Obsidian settings
 .obsidian/
+
+# VS Code: share launch/tasks, keep personal settings local
+.vscode/*
+!.vscode/launch.json
+!.vscode/tasks.json
+
